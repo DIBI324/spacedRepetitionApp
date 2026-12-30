@@ -1,0 +1,5 @@
+{ "subject": "Sample", "topic": "Card types", "questions": [
+  { "id": "s1", "type": "flip", "q": "What does FSRS stand for?", "a": "Free Spaced Repetition Scheduler" },
+  { "id": "s2", "type": "choice", "q": "What does stability measure?", "options": ["How long a memory lasts", "How hard a topic is", "How important it is"], "a": "How long a memory lasts" },
+  { "id": "s3", "type": "type", "q": "Name the four review grades.", "a": ["Again", "Hard", "Good", "Easy"] }
+] }
