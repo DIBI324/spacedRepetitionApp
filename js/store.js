@@ -3,7 +3,7 @@
  * old React context. Views read with get() and re-render on notify.
  */
 import { planSchedule, generateId } from './planner.js';
-import { loadData, saveData, defaultAppData, exportData, importData } from './storage.js';
+import { loadData, saveData, initCloudSync, defaultAppData, exportData, importData } from './storage.js';
 import { processReview, createInitialMemoryState } from './fsrs.js';
 import { todayStr, addDays } from './dateUtils.js';
 
@@ -11,10 +11,14 @@ let data = loadData();
 
 const listeners = new Set();
 
+function notifyAll() {
+  listeners.forEach((fn) => fn());
+}
+
 function commit(next, notify = true) {
   data = next;
   saveData(data);
-  if (notify) listeners.forEach((fn) => fn());
+  if (notify) notifyAll();
 }
 
 export const store = {
@@ -23,6 +27,13 @@ export const store = {
   subscribe(fn) {
     listeners.add(fn);
     return () => listeners.delete(fn);
+  },
+
+  startSync() {
+    return initCloudSync((remote) => {
+      data = remote;
+      notifyAll();
+    });
   },
 
   schedule: (today = todayStr()) => planSchedule(data.topics, data.settings, today),

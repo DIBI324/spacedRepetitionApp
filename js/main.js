@@ -1,6 +1,7 @@
 import { el } from './dom.js';
 import { icon } from './icons.js';
 import { registerView, go, startRouter, onNavigate } from './router.js';
+import { store } from './store.js';
 import { studioView } from './views/studio.js';
 import { calendarView } from './views/calendar.js';
 import { topicsView } from './views/topics.js';
@@ -34,3 +35,4 @@ onNavigate(active => {
 });
 
 startRouter();
+store.startSync();
