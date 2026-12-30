@@ -1,1 +1,6 @@
-{ "files": ["sample.json"] }
+{
+  "files": [
+    "sample.json",
+    "literature.json"
+  ]
+}
