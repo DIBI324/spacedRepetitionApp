@@ -1,4 +1,4 @@
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: "AIzaSyBDS_Ifq4TowoXFY601TwWexKOOCWnQwDE",
   authDomain: "spacedrepetitionapp-33803.firebaseapp.com",
   projectId: "spacedrepetitionapp-33803",
