@@ -6,8 +6,8 @@ the file content: no introduction, headings, numbering or closing remarks.
 ## Structure
 
 ```
-Subject: Biology
-Topic: Cells
+Topic: Biology
+Deck: Cells
 
 [flip]
 Q: Which organelle produces most of a cell's ATP?
@@ -31,9 +31,9 @@ Q: The movement of water across a membrane is called ___.
 A: osmosis
 ```
 
-`Subject:` and `Topic:` must come before the first question. To start another
-topic in the same file, write `Topic:` again. After a new `Subject:`, always
-write `Topic:` too.
+`Topic:` and `Deck:` must come before the first question. A topic holds decks. To
+start another deck in the same topic, write `Deck:` again. After a new `Topic:`,
+always write `Deck:` too. (Older files using `Subject:` and `Topic:` still work.)
 
 ## Question types
 
@@ -58,7 +58,7 @@ write `Topic:` too.
 
 ## Rules
 
-1. Start `Subject:`, `Topic:`, `[...]`, `Q:`, `A:`, `E:`, `Image:`, `ID:`, `* `
+1. Start `Topic:`, `Deck:`, `[...]`, `Q:`, `A:`, `E:`, `Image:`, `ID:`, `* `
    and `- ` at the very beginning of the line.
 2. A line with none of these markers continues the line above it. This allows
    multi-line questions, answers and code. Such a continuation must not itself
@@ -66,7 +66,7 @@ write `Topic:` too.
 3. In `[choice]`, any line beginning `- ` or `* ` is an option, so do not put
    bullet lists in the question.
 4. Text is shown as written. Markdown, LaTeX and HTML are not rendered.
-5. Do not repeat a question within a topic. Options must all differ.
+5. Do not repeat a question within a deck. Options must all differ.
 6. Use only real image links that you were given. Never invent one.
 
 ## Writing good questions
@@ -78,12 +78,14 @@ write `Topic:` too.
 
 ## Updating questions
 
-Uploading never deletes questions. A question with the same subject, topic and
+Uploading never deletes questions. A question with the same topic, deck and
 question text is replaced. If you may reword a question later, give it an `ID:`
 (for example `ID: bio-cells-001`) from the start and keep it unchanged. IDs must
 be unique across all your files, because progress is tracked by ID.
 
 ## JSON (also accepted)
+
+In JSON, `subject` is the topic and `topic` is the deck.
 
 ```json
 { "subject": "Biology", "topic": "Cells", "questions": [

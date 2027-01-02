@@ -73,7 +73,7 @@ async function change(id, edit) {
     const data = snap.exists() ? snap.data() : {};
     decks = { ...data.decks };
     const next = edit(decks[id] ?? null);
-    if (next?.questions.length) decks[id] = next;
+    if (next) decks[id] = next; // an empty deck is kept; null deletes it
     else delete decks[id];
     if (new Blob([JSON.stringify({ ...data, decks })]).size > MAX_BYTES) {
       throw new Error('The database document is full. Delete some questions first.');
@@ -82,6 +82,13 @@ async function change(id, edit) {
     tx.set(ref, { decks }, { mergeFields: ['decks'] });
   });
   receive(decks);
+}
+
+/** Creates an empty deck, or leaves an existing one as it is. Returns its id. */
+export async function createDeck(subject, topic) {
+  const id = deckId(subject, topic);
+  await change(id, old => old ?? { subject, topic, questions: [] });
+  return id;
 }
 
 /** Adds questions; ones with an id already in the topic are replaced. */

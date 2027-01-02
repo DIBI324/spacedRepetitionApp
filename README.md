@@ -6,7 +6,7 @@ Run from a local server (ES modules do not load from a double-clicked file):
 Sync: put your Firebase config in `js/config.js`.
 
 ## Flashcard questions
-On the Flashcards page use **Add question** or **Upload file**. File syntax:
+On the Flashcards page use **New deck** (then **Add question** inside it) or **Upload file**. File syntax:
 [QUESTIONS_FORMAT.md](QUESTIONS_FORMAT.md).
 
 Questions are stored in Firestore, in the `decks` field of `kartojimo/state`, and

@@ -1,7 +1,7 @@
 import { el } from '../dom.js';
 import { icon } from '../icons.js';
 import { getDecks, onDecks, startDecks } from '../flashcards/decks.js';
-import { openQuestionEditor, openImport, openDeck } from '../components/deckEditor.js';
+import { openNewDeck, openImport, openDeck } from '../components/deckEditor.js';
 import { isWrong, record, startSync } from '../flashcards/progress.js';
 
 let bank = [];              // topic decks from Firestore
@@ -36,12 +36,12 @@ function home() {
   bank = decks.map(d => ({ ...d, key: d.id })).sort(byName);
   const notice = error ? el('p', { class: 'warn-text' }, error) : null;
   const tools = el('div', { class: 'row' },
-    el('button', { class: 'btn btn-secondary', onclick: () => openQuestionEditor() }, icon('plus', 16), 'Add question'),
+    el('button', { class: 'btn btn-secondary', onclick: openNewDeck }, icon('plus', 16), 'New deck'),
     el('button', { class: 'btn btn-secondary', onclick: openImport }, icon('upload', 16), 'Upload file'));
 
   if (!bank.length) {
     const text = loading ? 'Loading cards…'
-      : 'No questions yet. Add one or upload a file.';
+      : 'No decks yet. Create one or upload a file.';
     return appEl.replaceChildren(...[notice, tools, el('p', { class: 'muted' }, text)].filter(Boolean));
   }
 
@@ -57,7 +57,7 @@ function home() {
       card.append(el('div', { class: 'deck-row' },
         tick(`${t.topic} (${t.questions.length} cards, ${wrong} wrong)`,
           !off.has(t.key), on => (on ? off.delete(t.key) : off.add(t.key)), 'topic grow'),
-        el('button', { class: 'btn btn-ghost btn-sm', onclick: () => openDeck(t.id) }, 'Edit')));
+        el('button', { class: 'btn btn-ghost btn-sm', onclick: () => openDeck(t.id) }, 'Open')));
     }
   }
 

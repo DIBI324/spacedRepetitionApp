@@ -57,7 +57,7 @@ function collector() {
   return {
     errors,
     add(raw, subject, topic, where) {
-      if (!subject || !topic) return errors.push(`${where}: Subject and Topic must come first`);
+      if (!subject || !topic) return errors.push(`${where}: Topic and Deck must come first`);
       const { question, error } = buildQuestion(raw, subject, topic);
       if (error) return errors.push(`${where}: ${error}`);
       const id = deckId(subject, topic);
@@ -94,6 +94,8 @@ function parseText(source) {
     lines[first] = lines[last] = '';
   }
 
+  // With Deck: lines, Topic: is the group. Without them, the older Subject:/Topic: pair applies.
+  const usesDeck = lines.some(l => /^deck:/i.test(l));
   let subject = '', topic = '', block = null, append = null;
   const flush = () => {
     if (block) out.add(block.raw, subject, topic, `Line ${block.line}`);
@@ -108,9 +110,10 @@ function parseText(source) {
     const line = full.trimEnd();
     const where = `Line ${i + 1}`;
     let m;
-    if ((m = line.match(/^(subject|topic):(.*)$/i))) {
+    if ((m = line.match(/^(subject|topic|deck):(.*)$/i))) {
       flush();
-      if (m[1].toLowerCase() === 'subject') { subject = m[2].trim(); topic = ''; }
+      const key = m[1].toLowerCase();
+      if (key === 'subject' || (key === 'topic' && usesDeck)) { subject = m[2].trim(); topic = ''; }
       else topic = m[2].trim();
     } else if ((m = line.match(/^\[([A-Za-z ]+)\]$/))) {
       flush();
