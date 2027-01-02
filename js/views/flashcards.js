@@ -10,7 +10,7 @@ let mode = 'all';           // 'all' | 'wrong'
 let appEl = null;
 let atHome = false;
 let statusFn = () => {};
-let lastStatus = ['']; // survives leaving and re-opening the view
+let lastStatus = ''; // survives leaving and re-opening the view
 let syncStarted = false;
 
 const shuffle = arr => {
@@ -172,15 +172,14 @@ export const flashcardsView = {
       status,
       appEl));
 
-    statusFn = (text, label, action) => status.replaceChildren(text,
-      ...(label ? [el('button', { class: 'btn btn-secondary btn-sm', onclick: action }, label)] : []));
+    statusFn = text => status.replaceChildren(text);
 
     if (!syncStarted) {
       syncStarted = true;
-      startSync((...args) => { lastStatus = args; statusFn(...args); }, () => { if (atHome) home(); });
+      startSync(text => { lastStatus = text; statusFn(text); }, () => { if (atHome) home(); });
     }
 
-    statusFn(...lastStatus);
+    statusFn(lastStatus);
     home();
     const unsubscribe = onDecks(() => { if (atHome) home(); });
     startDecks();

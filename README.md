@@ -11,7 +11,7 @@ On the Flashcards page use **Add question** or **Upload file**. File syntax:
 
 Questions are stored in Firestore, in the `decks` field of `kartojimo/state`, and
 sync without sign-in. Anyone who has your Firebase config can read and change
-them. Signing in with Google only syncs which cards you got wrong.
+them. Which cards you got wrong is stored there too, in `progress`.
 
 If saving is refused, your Firestore rules must allow read and write on
 `kartojimo/state`.
