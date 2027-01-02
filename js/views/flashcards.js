@@ -1,8 +1,10 @@
 import { el } from '../dom.js';
-import { loadBank } from '../flashcards/bank.js';
+import { icon } from '../icons.js';
+import { getDecks, onDecks, startDecks } from '../flashcards/decks.js';
+import { openQuestionEditor, openImport, openDeck } from '../components/deckEditor.js';
 import { isWrong, record, startSync } from '../flashcards/progress.js';
 
-let bank = null;            // loaded topic groups
+let bank = [];              // topic decks from Firestore
 const off = new Set();      // unticked topic keys
 let mode = 'all';           // 'all' | 'wrong'
 let appEl = null;
@@ -26,8 +28,23 @@ function tick(label, checked, onChange, cls = '') {
     label);
 }
 
+const byName = (a, b) => a.subject.localeCompare(b.subject) || a.topic.localeCompare(b.topic);
+
 function home() {
   atHome = true;
+  const { decks, loading, error } = getDecks();
+  bank = decks.map(d => ({ ...d, key: d.id })).sort(byName);
+  const notice = error ? el('p', { class: 'warn-text' }, error) : null;
+  const tools = el('div', { class: 'row' },
+    el('button', { class: 'btn btn-secondary', onclick: () => openQuestionEditor() }, icon('plus', 16), 'Add question'),
+    el('button', { class: 'btn btn-secondary', onclick: openImport }, icon('upload', 16), 'Upload file'));
+
+  if (!bank.length) {
+    const text = loading ? 'Loading cards…'
+      : 'No questions yet. Add one or upload a file.';
+    return appEl.replaceChildren(...[notice, tools, el('p', { class: 'muted' }, text)].filter(Boolean));
+  }
+
   const card = el('div', { class: 'card flash-card' });
   const subjects = [...new Set(bank.map(t => t.subject))].sort();
 
@@ -37,8 +54,10 @@ function home() {
       on => mine.forEach(t => (on ? off.delete(t.key) : off.add(t.key)))));
     for (const t of mine) {
       const wrong = t.questions.filter(q => isWrong(q.id)).length;
-      card.append(tick(`${t.topic} (${t.questions.length} cards, ${wrong} wrong)`,
-        !off.has(t.key), on => (on ? off.delete(t.key) : off.add(t.key)), 'topic'));
+      card.append(el('div', { class: 'deck-row' },
+        tick(`${t.topic} (${t.questions.length} cards, ${wrong} wrong)`,
+          !off.has(t.key), on => (on ? off.delete(t.key) : off.add(t.key)), 'topic grow'),
+        el('button', { class: 'btn btn-ghost btn-sm', onclick: () => openDeck(t.id) }, 'Edit')));
     }
   }
 
@@ -59,7 +78,7 @@ function home() {
     onclick: () => study(shuffle(chosen())),
   }, n ? `Start ${n} cards` : 'No cards to study. Change your choice.'));
 
-  appEl.replaceChildren(card);
+  appEl.replaceChildren(...[notice, tools, card].filter(Boolean));
 }
 
 function study(cards, i = 0, score = { right: 0 }) {
@@ -162,19 +181,10 @@ export const flashcardsView = {
     }
 
     statusFn(...lastStatus);
-    const mine = appEl;
+    home();
+    const unsubscribe = onDecks(() => { if (atHome) home(); });
+    startDecks();
 
-    if (bank) {
-      home();
-    } else {
-      appEl.append(el('p', { class: 'muted' }, 'Loading cards…'));
-      loadBank()
-        .then(b => { bank = b; if (appEl === mine && mine.isConnected) home(); })
-        .catch(e => {
-          appEl.replaceChildren(`${e.message}. Open the app from its web address, not by double-clicking.`);
-        });
-    }
-
-    return () => { atHome = false; };
+    return () => { atHome = false; unsubscribe(); };
   },
 };

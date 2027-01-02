@@ -1,5 +1,5 @@
-/** Flashcard progress: localStorage plus optional Firebase sync (from flashcards.js). */
-import { firebaseConfig } from '../config.js';
+/** Flashcard progress: localStorage plus optional Firebase sync. */
+import { connect } from '../firebase.js';
 
 const KEY = 'flashcards-progress';
 let data = {};
@@ -20,13 +20,10 @@ export function record(id, ok) {
 }
 
 export async function startSync(status, changed) {
-  if (!firebaseConfig) return status('Progress is saved on this device');
   try {
-    const url = n => `https://www.gstatic.com/firebasejs/12.0.0/firebase-${n}.js`;
-    const [app, auth, store] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(url(n))));
-    const fb = app.initializeApp(firebaseConfig);
-    const session = auth.getAuth(fb);
-    const db = store.getFirestore(fb);
+    const fb = await connect();
+    if (!fb) return status('Progress is saved on this device');
+    const { auth, store, session, db } = fb;
     const failed = () => status('Sync failed. Reload to retry.');
     let stop;
 
@@ -34,7 +31,7 @@ export async function startSync(status, changed) {
       stop?.();
       push = () => {};
       if (!user) {
-        return status('', 'Sign in to sync', () =>
+        return status('', 'Sign in to sync progress', () =>
           auth.signInWithPopup(session, new auth.GoogleAuthProvider()).catch(failed));
       }
       const ref = store.doc(db, 'users', user.uid);

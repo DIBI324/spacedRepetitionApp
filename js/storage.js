@@ -105,7 +105,7 @@ export async function initCloudSync(onRemoteData) {
   const { api, ref } = fs;
   try {
     const snap = await api.getDoc(ref);
-    if (snap.exists()) {
+    if (snap.exists() && snap.data().topics) {
       const remote = normalize(snap.data());
       saveLocal(remote);
       onRemoteData?.(remote);
@@ -123,7 +123,7 @@ export async function initCloudSync(onRemoteData) {
   unsubscribe = api.onSnapshot(
     ref,
     (snap) => {
-      if (!snap.exists()) return;
+      if (!snap.exists() || !snap.data().topics) return;
       const remote = normalize(snap.data());
       saveLocal(remote);
       onRemoteData?.(remote);

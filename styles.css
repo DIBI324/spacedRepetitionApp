@@ -163,3 +163,12 @@ a{color:var(--moss)}
   .hero{padding:22px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* question management */
+.deck-row,.q-row,.option-row{display:flex;align-items:center;gap:10px}
+.q-row{border-bottom:1px solid var(--line);padding-bottom:8px;overflow-wrap:anywhere}
+.q-row .grow{min-width:0}
+.option-row input[type=radio]{accent-color:var(--moss);flex:none}
+.warn-text{color:var(--warn)}
+.error-list{padding-left:20px}
+.answer,.explain,.option{white-space:pre-wrap}
